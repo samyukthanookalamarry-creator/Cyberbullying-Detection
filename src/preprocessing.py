@@ -1,17 +1,12 @@
 import pandas as pd
-import re
-import nltk
 
-from nltk.corpus import stopwords
-from nltk.stem import WordNetLemmatizer
-
-nltk.download("stopwords")
-nltk.download("punkt")
-nltk.download("wordnet")
-nltk.download("omw-1.4")
+try:
+    from src.utils import DATASET_DIR, clean_text
+except ImportError:  # pragma: no cover - direct script execution fallback
+    from utils import DATASET_DIR, clean_text
 
 # Load dataset
-data = pd.read_csv("dataset/cyberbullying_tweets.csv")
+data = pd.read_csv(DATASET_DIR / "cyberbullying_tweets.csv")
 
 print("Dataset loaded successfully!")
 print(data.head())
@@ -21,54 +16,14 @@ data["label"] = data["cyberbullying_type"].apply(
     lambda x: 0 if x == "not_cyberbullying" else 1
 )
 
-print("\nNew Labels:")
-print(data[["cyberbullying_type", "label"]].head(10))
+print("\nCyberbullying Type Distribution:")
+print(data['cyberbullying_type'].value_counts())
 
-print("\nLabel Counts:")
+print("\nNew Labels (Binary):")
 print(data["label"].value_counts())
+print(f"\nLabel 0 (Not Cyberbullying): {(data['label']==0).sum()}")
+print(f"Label 1 (Cyberbullying): {(data['label']==1).sum()}")
 
-# Initialize NLP tools
-stop_words = set(stopwords.words("english"))
-lemmatizer = WordNetLemmatizer()
-
-def clean_text(text):
-
-    # Convert to lowercase
-    text = text.lower()
-
-    # Remove URLs
-    text = re.sub(r"http\S+|www\S+", "", text)
-
-    # Remove Twitter mentions
-    text = re.sub(r"@\w+", "", text)
-
-    # Remove hashtags (# but keep the word)
-    text = re.sub(r"#", "", text)
-
-    # Remove numbers
-    text = re.sub(r"\d+", "", text)
-
-    # Remove punctuation
-    text = re.sub(r"[^\w\s]", "", text)
-
-    # Remove extra spaces
-    text = text.strip()
-
-    # Tokenize
-    words = text.split()
-
-    # Remove stopwords and lemmatize
-    cleaned_words = []
-
-    for word in words:
-
-        if word not in stop_words:
-
-            cleaned_words.append(
-                lemmatizer.lemmatize(word)
-            )
-
-    return " ".join(cleaned_words)
 
 # Clean all tweets
 print("\nCleaning dataset... Please wait.")
@@ -82,6 +37,6 @@ print("\nOriginal vs Cleaned:\n")
 print(data[["tweet_text", "cleaned_text"]].head(10))
 
 # Save cleaned dataset
-data.to_csv("dataset/cleaned_cyberbullying.csv", index=False)
+data.to_csv(DATASET_DIR / "cleaned_cyberbullying.csv", index=False)
 
 print("\nCleaned dataset saved successfully!")
