@@ -1,10 +1,11 @@
 import joblib
 import streamlit as st
 
-try:
-    from src.utils import MODELS_DIR, clean_text
-except ImportError:  # pragma: no cover - direct script execution fallback
-    from utils import MODELS_DIR, clean_text
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+from src.utils import MODELS_DIR, clean_text
 
 
 @st.cache_resource
